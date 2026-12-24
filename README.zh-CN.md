@@ -105,7 +105,7 @@ docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-ocr-trt:0.2
 ```bash
 uv run --no-project --python 3.11 --with pytest --with numpy==1.26.4 \
   --with opencv-python-headless==4.10.0.84 --with paho-mqtt==2.1.0 \
-  --with "retail-vision @ https://github.com/Seeed-Solution/retail-vision/archive/787274dfcfc2a796604e90b1eabcc4fa540a68bb.tar.gz" \
+  --with "retail-vision @ https://github.com/Seeed-Solution/retail-vision/archive/3aaa8d291254398989c0d0bfa3ce7b8f6e3ebe39.tar.gz" \
   python -m pytest tests
 ```
 

@@ -61,7 +61,7 @@ RUN pip3 install --no-cache-dir \
         "opencv-python-headless==4.10.0.84" \
         "paho-mqtt==2.1.0" \
     && pip3 install --no-cache-dir --no-deps \
-        "https://github.com/Seeed-Solution/retail-vision/archive/787274dfcfc2a796604e90b1eabcc4fa540a68bb.tar.gz" \
+        "https://github.com/Seeed-Solution/retail-vision/archive/3aaa8d291254398989c0d0bfa3ce7b8f6e3ebe39.tar.gz" \
     && python3 -c "import retail_core.native"
 
 COPY contracts ./contracts
