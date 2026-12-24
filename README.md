@@ -28,7 +28,7 @@ The first run creates `boards/<board>/config/config.json` from the example and s
 
 ## How it works
 
-1. One thread reads the RTSP stream and keeps the latest frame.
+1. The RTSP stream is decoded by [retail-vision](https://github.com/Seeed-Solution/retail-vision), which hands over the newest frame at its original resolution.
 2. The detection model finds text regions; each region is cropped from the original frame, straightened, and passed to the recognition model.
 3. The result is checked against `contracts/ocr_result.schema.json` rules and published as one MQTT message per frame.
 
@@ -59,15 +59,19 @@ The container reads one JSON file, passed with `--config`:
 
 - `accelerator`: `rknn` or `tensorrt`.
 - `enhance`: `none`, `gray`, `clahe` or `adaptive`. Try `clahe` on faded labels or low-contrast LCD panels.
+- `source.decoder`: `auto` (default), `gstreamer_mpp` or `cv2_ffmpeg`. `auto` decodes RTSP H.264/H.265 on the Rockchip video hardware and uses the CPU when that is not possible. On Jetson, decoding runs on the CPU.
+- `source.transport`: `tcp` (default) or `udp`.
 - `mqtt.username` and `mqtt.password` are optional.
 
 HTTP endpoints on port 8080: `/healthz`, `/events`, `/snapshot.jpg`, `/preview.mjpg`. They have no authentication, so keep the port on a trusted network.
+
+`/healthz` reports the video input under `video`: the decoder in use, `fallback_reason` when it is not the hardware decoder, `connected`, `resolution` and `reconnects`. While the camera is unreachable, no results are published.
 
 ## What the host provides
 
 Vendor runtimes are mounted from the board and are not part of the images.
 
-- **RK3576 / RK3588**: `/usr/lib/librknnrt.so` (2.3.x) and the `rknnlite` Python package for Python 3.11, mounted at `/rknnsite`.
+- **RK3576 / RK3588**: `/usr/lib/librknnrt.so` (2.3.x) and the `rknnlite` Python package for Python 3.11, mounted at `/rknnsite`. Hardware video decode uses `/dev/mpp_service` and `/dev/dma_heap`; `run.sh` passes them when the board has them, and the decoder library is part of the image.
 - **Jetson Orin**: CUDA, TensorRT 10.3 and its Python bindings from JetPack 6.
 
 ## Models
@@ -101,6 +105,7 @@ Runs on any CPU, without a model or an accelerator:
 ```bash
 uv run --no-project --python 3.11 --with pytest --with numpy==1.26.4 \
   --with opencv-python-headless==4.10.0.84 --with paho-mqtt==2.1.0 \
+  --with "retail-vision @ https://github.com/Seeed-Solution/retail-vision/archive/7b672874e9df779b71cddb0f73ff6f9339ee2bd4.tar.gz" \
   python -m pytest tests
 ```
 

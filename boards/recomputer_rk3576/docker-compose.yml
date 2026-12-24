@@ -18,11 +18,17 @@ services:
       - systempaths=unconfined
     devices:
       - /dev/dri:/dev/dri
+      # Hardware video decode. run.sh sets these when the board has them; a missing
+      # device would keep the container from starting.
+      - ${MPP_SERVICE:-/dev/null}
+      - ${DMA_HEAP:-/dev/null}
     volumes:
       - ./config/config.json:/app/config/config.json:ro
       - ./models:/models:ro
       - ${RKNNSITE_DIR:-./rknnsite}:/rknnsite:ro
       - /usr/lib/librknnrt.so:/usr/lib/librknnrt.so:ro
+      # The SoC name. AppArmor blocks its usual path, /proc/device-tree.
+      - /sys/firmware/devicetree/base/compatible:/run/soc-compatible:ro
     healthcheck:
       test: ["CMD-SHELL", "python3 -c \"import json,urllib.request,sys; d=json.loads(urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=3).read()); sys.exit(0 if d.get('status')=='ok' and d.get('backend')=='rknn' else 1)\""]
       interval: 30s

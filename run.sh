@@ -113,6 +113,8 @@ case "$backend" in
       done
       mv rknnsite.part rknnsite
     fi
+    [ ! -e /dev/mpp_service ] || export MPP_SERVICE=/dev/mpp_service
+    [ ! -e /dev/dma_heap ] || export DMA_HEAP=/dev/dma_heap
     ;;
   tensorrt)
     while IFS=$'\t' read -r url _; do

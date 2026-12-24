@@ -21,10 +21,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
+# DEB_PYTHON_INSTALL_LAYOUT: without it, the pip of Ubuntu 22.04 installs an empty
+# package named UNKNOWN and reports success.
 RUN pip3 install --no-cache-dir \
         "numpy==1.26.4" \
         "opencv-python-headless==4.10.0.84" \
-        "paho-mqtt==2.1.0"
+        "paho-mqtt==2.1.0" \
+    && DEB_PYTHON_INSTALL_LAYOUT=deb pip3 install --no-cache-dir --no-deps \
+        "https://github.com/Seeed-Solution/retail-vision/archive/7b672874e9df779b71cddb0f73ff6f9339ee2bd4.tar.gz" \
+    && python3 -c "import retail_core.native"
 
 COPY contracts ./contracts
 COPY core ./core
