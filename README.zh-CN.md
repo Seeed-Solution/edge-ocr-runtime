@@ -1,0 +1,90 @@
+# edge-ocr-runtime
+
+[English](README.md)
+
+在边缘 AI 盒子上识别 RTSP 摄像头画面里的文字，结果通过 MQTT 发布。文字检测和识别（PP-OCR）都在盒子自带的加速器上运行。
+
+这是 [reCamera 文字识别](https://github.com/suharvest/sensecraft-solutions/tree/main/solutions/recamera_ocr_reader) 方案所用镜像的源码。
+
+| 设备 | 镜像 | 模型 |
+|---|---|---|
+| Rockchip RK3576 / RK3588 | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0` | PP-OCRv4-mobile，FP16 RKNN |
+| NVIDIA Jetson Orin（JetPack 6） | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0` | PP-OCRv5-server，FP16 TensorRT |
+
+tag `0.2.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM64 版本。
+
+## 工作过程
+
+1. 一个线程读取 RTSP 流，只保留最新一帧。
+2. 检测模型找出文字区域；每个区域从原图裁剪、拉正后送进识别模型。
+3. 结果按 `contracts/ocr_result.schema.json` 的规则检查，每帧发布一条 MQTT 消息。
+
+`core/` 是与芯片无关的部分，`backends/` 里每种加速器一个文件。
+
+## 配置
+
+容器用 `--config` 读取一个 JSON 文件：
+
+```json
+{
+  "device_name": "rk-ocr",
+  "source": { "stream_id": "cam1", "uri": "rtsp://<用户名>:<密码>@<摄像头IP>:554/<路径>", "fps": 2 },
+  "model": {
+    "accelerator": "rknn",
+    "language": "chinese",
+    "enhance": "none",
+    "det_path": "/models/ppocrv4_det_640.rk3588.fp16.rknn",
+    "rec_path": "/models/ppocrv4_rec_ch_320.rk3588.fp16.rknn",
+    "dict_path": "/app/dicts/ppocr_keys_v1.txt",
+    "det_input_size": [640, 640],
+    "rec_input_size": [320, 48]
+  },
+  "mqtt": { "host": "mosquitto", "port": 1883, "topic": "rk-ocr/ocr/cam1/results" },
+  "http": { "port": 8080 }
+}
+```
+
+- `accelerator`：`rknn` 或 `tensorrt`。
+- `enhance`：`none`、`gray`、`clahe` 或 `adaptive`。褪色标签或低对比度液晶屏可以试 `clahe`。
+- `mqtt.username` 和 `mqtt.password` 可选。
+
+8080 端口的 HTTP 接口：`/healthz`、`/events`、`/snapshot.jpg`、`/preview.mjpg`。这些接口没有鉴权，请只在可信网络内开放。
+
+## 主机需要提供什么
+
+厂商运行库从板子上挂载，不在镜像里。
+
+- **RK3576 / RK3588**：`/usr/lib/librknnrt.so`（2.3.x），以及 Python 3.11 版的 `rknnlite` 包，挂载到 `/rknnsite`。
+- **Jetson Orin**：JetPack 6 自带的 CUDA、TensorRT 10.3 及其 Python 绑定。
+
+## 模型
+
+| 文件 | 用于 |
+|---|---|
+| `ppocrv4_det_640.<soc>.fp16.rknn` | RK3576、RK3588 |
+| `ppocrv4_rec_ch_320.<soc>.fp16.rknn` | RK3576、RK3588（中文和中英混排） |
+| `ppocrv4_rec_en_320.<soc>.fp16.rknn` | RK3576、RK3588（英文） |
+| `ppocrv5_server_det_960.onnx`、`ppocrv5_server_rec_640.onnx` | Jetson Orin；在设备上用 `trtexec --fp16` 生成 TensorRT engine |
+
+下载地址：`https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2/<文件名>`，`<soc>` 填 `rk3576` 或 `rk3588`。权重由 [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) 官方模型（Apache-2.0）转换而来。
+
+## 构建
+
+```bash
+docker build --platform linux/arm64 -f Dockerfile.rknn -t edge-ocr-rknn:0.2.0 .
+docker build --platform linux/arm64 -f Dockerfile.trt  -t edge-ocr-trt:0.2.0 .
+```
+
+## 测试
+
+任意 CPU 都能跑，不需要模型和加速器：
+
+```bash
+uv run --no-project --python 3.11 --with pytest --with numpy==1.26.4 \
+  --with opencv-python-headless==4.10.0.84 --with paho-mqtt==2.1.0 \
+  python -m pytest tests
+```
+
+## 许可证
+
+Apache-2.0，见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。

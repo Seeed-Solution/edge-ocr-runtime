@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seeedstudio.com/contracts/edge-ocr-result/v1.0.0",
+  "title": "Edge OCR Result Payload (v1.0.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "version",
+    "device",
+    "stream_id",
+    "timestamp",
+    "frame_id",
+    "inference_time_ms",
+    "text_count",
+    "frame_width",
+    "frame_height",
+    "texts"
+  ],
+  "properties": {
+    "type": { "const": "ocr" },
+    "version": { "const": "1.0.0" },
+    "device": { "type": "string", "minLength": 1 },
+    "stream_id": { "type": "string", "minLength": 1 },
+    "timestamp": { "type": "integer", "minimum": 0 },
+    "frame_id": { "type": "integer", "minimum": 0 },
+    "inference_time_ms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["detection", "recognition", "total"],
+      "properties": {
+        "detection": { "type": "number", "minimum": 0 },
+        "recognition": { "type": "number", "minimum": 0 },
+        "total": { "type": "number", "minimum": 0 }
+      }
+    },
+    "text_count": { "type": "integer", "minimum": 0 },
+    "frame_width": { "type": "integer", "minimum": 1 },
+    "frame_height": { "type": "integer", "minimum": 1 },
+    "texts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "slot", "box", "text", "confidence", "det_confidence"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 0 },
+          "slot": { "type": "integer", "minimum": 0 },
+          "box": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+            }
+          },
+          "text": { "type": "string" },
+          "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+          "det_confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+        }
+      }
+    }
+  }
+}

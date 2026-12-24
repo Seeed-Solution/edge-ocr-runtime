@@ -1,0 +1,16 @@
+edge-ocr-runtime
+Copyright 2026 Seeed Studio
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material included in this repository
+------------------------------------------------
+dicts/ppocr_keys_v1.txt, dicts/en_dict.txt, dicts/ppocrv5_dict.txt
+  Character dictionaries from PaddleOCR (https://github.com/PaddlePaddle/PaddleOCR),
+  Apache License 2.0.
+
+Models downloaded at run time (not included in this repository)
+---------------------------------------------------------------
+PP-OCRv4-mobile (Chinese and English) and PP-OCRv5-server
+  Converted from the official PaddleOCR inference models, Apache License 2.0:
+  https://github.com/PaddlePaddle/PaddleOCR

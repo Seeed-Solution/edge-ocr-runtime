@@ -1,0 +1,7 @@
+.git
+tests
+boards
+contracts/samples
+**/__pycache__
+**/*.pyc
+README*.md

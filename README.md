@@ -1,0 +1,90 @@
+# edge-ocr-runtime
+
+[中文](README.zh-CN.md)
+
+Reads text from an RTSP camera on an edge AI box and publishes the result over MQTT. Text detection and recognition (PP-OCR) run on the box's own accelerator.
+
+This is the source of the images used by the [reCamera OCR Reader](https://github.com/suharvest/sensecraft-solutions/tree/main/solutions/recamera_ocr_reader) solution.
+
+| Device | Image | Models |
+|---|---|---|
+| Rockchip RK3576 / RK3588 | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0` | PP-OCRv4-mobile, FP16 RKNN |
+| NVIDIA Jetson Orin (JetPack 6) | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0` | PP-OCRv5-server, FP16 TensorRT |
+
+Tag `0.2.0` contains the same application files as both images. Both images are ARM64 only.
+
+## How it works
+
+1. One thread reads the RTSP stream and keeps the latest frame.
+2. The detection model finds text regions; each region is cropped from the original frame, straightened, and passed to the recognition model.
+3. The result is checked against `contracts/ocr_result.schema.json` rules and published as one MQTT message per frame.
+
+`core/` holds everything that does not depend on the chip. `backends/` holds one file per accelerator.
+
+## Configuration
+
+The container reads one JSON file, passed with `--config`:
+
+```json
+{
+  "device_name": "rk-ocr",
+  "source": { "stream_id": "cam1", "uri": "rtsp://<user>:<password>@<camera-ip>:554/<path>", "fps": 2 },
+  "model": {
+    "accelerator": "rknn",
+    "language": "chinese",
+    "enhance": "none",
+    "det_path": "/models/ppocrv4_det_640.rk3588.fp16.rknn",
+    "rec_path": "/models/ppocrv4_rec_ch_320.rk3588.fp16.rknn",
+    "dict_path": "/app/dicts/ppocr_keys_v1.txt",
+    "det_input_size": [640, 640],
+    "rec_input_size": [320, 48]
+  },
+  "mqtt": { "host": "mosquitto", "port": 1883, "topic": "rk-ocr/ocr/cam1/results" },
+  "http": { "port": 8080 }
+}
+```
+
+- `accelerator`: `rknn` or `tensorrt`.
+- `enhance`: `none`, `gray`, `clahe` or `adaptive`. Try `clahe` on faded labels or low-contrast LCD panels.
+- `mqtt.username` and `mqtt.password` are optional.
+
+HTTP endpoints on port 8080: `/healthz`, `/events`, `/snapshot.jpg`, `/preview.mjpg`. They have no authentication, so keep the port on a trusted network.
+
+## What the host provides
+
+Vendor runtimes are mounted from the board and are not part of the images.
+
+- **RK3576 / RK3588**: `/usr/lib/librknnrt.so` (2.3.x) and the `rknnlite` Python package for Python 3.11, mounted at `/rknnsite`.
+- **Jetson Orin**: CUDA, TensorRT 10.3 and its Python bindings from JetPack 6.
+
+## Models
+
+| File | Used on |
+|---|---|
+| `ppocrv4_det_640.<soc>.fp16.rknn` | RK3576, RK3588 |
+| `ppocrv4_rec_ch_320.<soc>.fp16.rknn` | RK3576, RK3588 (Chinese and mixed text) |
+| `ppocrv4_rec_en_320.<soc>.fp16.rknn` | RK3576, RK3588 (English) |
+| `ppocrv5_server_det_960.onnx`, `ppocrv5_server_rec_640.onnx` | Jetson Orin; build TensorRT engines on the device with `trtexec --fp16` |
+
+Download from `https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2/<file>`. `<soc>` is `rk3576` or `rk3588`. The weights are converted from the official [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) models (Apache-2.0).
+
+## Build
+
+```bash
+docker build --platform linux/arm64 -f Dockerfile.rknn -t edge-ocr-rknn:0.2.0 .
+docker build --platform linux/arm64 -f Dockerfile.trt  -t edge-ocr-trt:0.2.0 .
+```
+
+## Test
+
+Runs on any CPU, without a model or an accelerator:
+
+```bash
+uv run --no-project --python 3.11 --with pytest --with numpy==1.26.4 \
+  --with opencv-python-headless==4.10.0.84 --with paho-mqtt==2.1.0 \
+  python -m pytest tests
+```
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

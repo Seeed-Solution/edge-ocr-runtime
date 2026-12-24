@@ -1,0 +1,33 @@
+# PP-OCR runtime image for Rockchip RK3576 / RK3588 (RKNN NPU).
+# Host supplies librknnrt.so and staged rknnlite (never baked into the image).
+FROM python:3.11-slim-bookworm
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libglib2.0-0 \
+        libgomp1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
+
+WORKDIR /app
+
+RUN pip3 install --no-cache-dir \
+        "numpy==1.26.4" \
+        "opencv-python-headless==4.10.0.84" \
+        "paho-mqtt==2.1.0"
+
+COPY contracts ./contracts
+COPY core ./core
+COPY backends ./backends
+COPY dicts/en_dict.txt dicts/ppocr_keys_v1.txt ./dicts/
+
+ENV PYTHONPATH=/rknnsite:/app
+
+EXPOSE 8080
+
+ENTRYPOINT ["python3", "-m", "core.app"]

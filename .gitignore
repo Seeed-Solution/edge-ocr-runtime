@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Model weights are downloaded, never committed
+*.rknn
+!Dockerfile.rknn
+*.onnx
+*.engine
+# Vendor wheel supplied by the host
+*.whl

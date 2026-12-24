@@ -1,0 +1,1 @@
+"""Shared OCR contracts package."""
