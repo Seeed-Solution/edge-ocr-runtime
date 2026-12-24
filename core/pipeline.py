@@ -20,6 +20,7 @@ from core.ppocr_postprocess import (
     load_dictionary,
     sort_boxes_reading_order,
 )
+from core.text_smoothing import TextSmoother
 
 
 class EdgeOcrPipeline:
@@ -50,7 +51,7 @@ class EdgeOcrPipeline:
         self.min_rec_confidence = min_rec_confidence
         self.max_boxes = max_boxes
         self._frame_id = 0
-        self._prev_lines: List[OcrLine] = []
+        self._smoother = TextSmoother()
 
     def process_frame(self, bgr: np.ndarray, *, timestamp_ms: int | None = None) -> Dict[str, Any]:
         h, w = bgr.shape[:2]
@@ -92,17 +93,7 @@ class EdgeOcrPipeline:
             )
         t3 = time.perf_counter()
 
-        # Text hysteresis matching ppocr-reader C++
-        if self._prev_lines and len(self._prev_lines) == len(lines):
-            for cur, prev in zip(lines, self._prev_lines):
-                if prev.text and cur.text and cur.text != prev.text:
-                    if cur.rec_confidence < prev.rec_confidence + 0.1:
-                        cur.text = prev.text
-                        cur.rec_confidence = prev.rec_confidence
-                elif prev.text and not cur.text and prev.rec_confidence >= 0.3:
-                    cur.text = prev.text
-                    cur.rec_confidence = prev.rec_confidence * 0.95
-        self._prev_lines = lines
+        self._smoother.apply(lines, ts)
 
         det_ms = round((t1 - t0) * 1000.0, 1)
         rec_ms = round((t3 - t2) * 1000.0, 1)
