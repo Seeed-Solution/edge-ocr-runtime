@@ -71,7 +71,7 @@ HTTP endpoints on port 8080: `/healthz`, `/events`, `/snapshot.jpg`, `/preview.m
 
 Vendor runtimes are mounted from the board and are not part of the images.
 
-- **RK3576 / RK3588**: `/usr/lib/librknnrt.so` (2.3.x) and the `rknnlite` Python package for Python 3.11, mounted at `/rknnsite`. Hardware video decode needs `/dev/mpp_service` and `/dev/dma_heap`; the decoder library is part of the image.
+- **RK3576 / RK3588**: `/usr/lib/librknnrt.so` (2.3.x) and the `rknnlite` Python package for Python 3.11, mounted at `/rknnsite`. Hardware video decode uses `/dev/mpp_service` and `/dev/dma_heap`; `run.sh` passes them when the board has them, and the decoder library is part of the image.
 - **Jetson Orin**: CUDA, TensorRT 10.3 and its Python bindings from JetPack 6.
 
 ## Models
@@ -105,7 +105,7 @@ Runs on any CPU, without a model or an accelerator:
 ```bash
 uv run --no-project --python 3.11 --with pytest --with numpy==1.26.4 \
   --with opencv-python-headless==4.10.0.84 --with paho-mqtt==2.1.0 \
-  --with "retail-vision @ https://github.com/Seeed-Solution/retail-vision/archive/3aaa8d291254398989c0d0bfa3ce7b8f6e3ebe39.tar.gz" \
+  --with "retail-vision @ https://github.com/Seeed-Solution/retail-vision/archive/73d68558da5d334ac343f145500d760cfd818999.tar.gz" \
   python -m pytest tests
 ```
 

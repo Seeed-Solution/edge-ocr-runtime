@@ -71,7 +71,7 @@ tag `0.2.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM6
 
 厂商运行库从板子上挂载，不在镜像里。
 
-- **RK3576 / RK3588**：`/usr/lib/librknnrt.so`（2.3.x），以及 Python 3.11 版的 `rknnlite` 包，挂载到 `/rknnsite`。硬件视频解码需要 `/dev/mpp_service` 和 `/dev/dma_heap`，解码库已在镜像内。
+- **RK3576 / RK3588**：`/usr/lib/librknnrt.so`（2.3.x），以及 Python 3.11 版的 `rknnlite` 包，挂载到 `/rknnsite`。硬件视频解码使用 `/dev/mpp_service` 和 `/dev/dma_heap`，板子上有这两个节点时由 `run.sh` 传入；解码库已在镜像内。
 - **Jetson Orin**：JetPack 6 自带的 CUDA、TensorRT 10.3 及其 Python 绑定。
 
 ## 模型
@@ -105,7 +105,7 @@ docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-ocr-trt:0.2
 ```bash
 uv run --no-project --python 3.11 --with pytest --with numpy==1.26.4 \
   --with opencv-python-headless==4.10.0.84 --with paho-mqtt==2.1.0 \
-  --with "retail-vision @ https://github.com/Seeed-Solution/retail-vision/archive/3aaa8d291254398989c0d0bfa3ce7b8f6e3ebe39.tar.gz" \
+  --with "retail-vision @ https://github.com/Seeed-Solution/retail-vision/archive/73d68558da5d334ac343f145500d760cfd818999.tar.gz" \
   python -m pytest tests
 ```
 

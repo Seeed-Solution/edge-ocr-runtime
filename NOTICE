@@ -19,7 +19,8 @@ Third-party software included in the container images
 ----------------------------------------------------
 retail-vision (all images)
   https://github.com/Seeed-Solution/retail-vision, Apache License 2.0.
-Rockchip MPP 1.1.0 (RKNN image), built from source without changes
+Rockchip MPP 1.1.0 (RKNN image), built from source. One change: the SoC name is
+  read from /run/soc-compatible when that file exists.
   https://github.com/rockchip-linux/mpp, Apache License 2.0 or MIT.
 gstreamer-rockchip (RKNN image), built from source without changes
   https://github.com/JeffyCN/mirrors, branch gstreamer-rockchip, LGPL.

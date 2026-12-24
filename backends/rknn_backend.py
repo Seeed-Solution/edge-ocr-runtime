@@ -14,6 +14,10 @@ import numpy as np
 from backends.base import LetterboxMeta, OcrBackend, OcrBackendError
 from core.ppocr_postprocess import DET_INPUT_H, DET_INPUT_W, REC_INPUT_H, REC_INPUT_W, letterbox_rgb, prepare_rec_rgb
 
+# The compose files mount the SoC name here. rknnlite looks for it below
+# /proc/device-tree, which Docker's AppArmor profile blocks.
+SOC_FILE = "/run/soc-compatible"
+
 
 class RknnOcrBackend(OcrBackend):
     def __init__(
@@ -49,8 +53,10 @@ class RknnOcrBackend(OcrBackend):
         return runner
 
     def load(self, det_model_path: str, rec_model_path: str) -> None:
-        from rknnlite.api import RKNNLite
+        from rknnlite.api import RKNNLite, rknn_runtime
 
+        if os.path.isfile(SOC_FILE):
+            rknn_runtime.DEVICE_COMPATIBLE_NODE = SOC_FILE
         core_mask = RKNNLite.NPU_CORE_AUTO
         self._det = self._load_one(det_model_path, core_mask)
         try:
