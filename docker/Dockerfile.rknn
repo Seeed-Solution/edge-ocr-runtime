@@ -1,5 +1,38 @@
 # PP-OCR runtime image for Rockchip RK3576 / RK3588 (RKNN NPU).
 # Host supplies librknnrt.so and staged rknnlite (never baked into the image).
+#
+# Hardware video decode (Rockchip MPP) is built from source here, because board
+# images do not all ship it. Commits are pinned; see NOTICE for the licences.
+FROM python:3.11-slim-bookworm AS mpp
+# MPP 1.1.0. Do not go back to 1.0.x: its H.265/VP9/AV1 parsers were withdrawn.
+ARG MPP_COMMIT=c08762ebfadeb4e986d2fed993bc7a54862d3ebe
+# Last revision that builds with GStreamer 1.22.
+ARG GST_ROCKCHIP_COMMIT=013cbd93dc04a210ed2c9d0424166293f55a3071
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential cmake git ca-certificates meson pkg-config \
+        libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+        gir1.2-gst-plugins-base-1.0 gstreamer1.0-plugins-base \
+        gstreamer1.0-plugins-good gstreamer1.0-plugins-bad
+RUN fetch() { git init -q "$1" && git -C "$1" fetch -q --depth 1 "$2" "$3" && git -C "$1" checkout -q FETCH_HEAD; } \
+    && fetch /src/mpp https://github.com/rockchip-linux/mpp "$MPP_COMMIT" \
+    && fetch /src/gst https://github.com/JeffyCN/mirrors "$GST_ROCKCHIP_COMMIT"
+RUN cmake -S /src/mpp -B /tmp/mpp -DCMAKE_BUILD_TYPE=Release -DBUILD_TEST=OFF \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib/aarch64-linux-gnu \
+    && cmake --build /tmp/mpp -j"$(nproc)" && cmake --install /tmp/mpp \
+    && meson setup /tmp/gst /src/gst --prefix=/usr --libdir=lib/aarch64-linux-gnu \
+        --buildtype=release -Dauto_features=disabled -Drockchipmpp=enabled \
+    && meson install -C /tmp/gst
+# Only the plugins the RTSP pipeline uses. The plugins-good and plugins-bad
+# packages would add their whole dependency tree to the image.
+RUN lib=/usr/lib/aarch64-linux-gnu && out=/out$lib \
+    && mkdir -p $out/gstreamer-1.0 $out/girepository-1.0 /out/usr/share/licenses/mpp /out/usr/share/licenses/gstreamer-rockchip \
+    && for p in rtsp rtp rtpmanager udp tcp app videoparsersbad rockchipmpp; do cp $lib/gstreamer-1.0/libgst$p.so $out/gstreamer-1.0/; done \
+    && for t in Video Rtsp Audio Pbutils Tag Sdp; do cp $lib/girepository-1.0/Gst$t-1.0.typelib $out/girepository-1.0/; done \
+    && cp -L $lib/librockchip_mpp.so.1 $lib/libgstcodecparsers-1.0.so.0 $out/ \
+    && strip $out/librockchip_mpp.so.1 $out/gstreamer-1.0/libgstrockchipmpp.so \
+    && cp /src/mpp/LICENSES/* /out/usr/share/licenses/mpp/ \
+    && cp /src/gst/COPYING /out/usr/share/licenses/gstreamer-rockchip/
+
 FROM python:3.11-slim-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -11,15 +44,25 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libglib2.0-0 \
         libgomp1 \
+        python3-gi \
+        gir1.2-gstreamer-1.0 \
+        libgstreamer-plugins-base1.0-0 \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean
+
+COPY --from=mpp /out/ /
+# A .pth file rather than PYTHONPATH: compose files override PYTHONPATH.
+RUN echo /usr/lib/python3/dist-packages > /usr/local/lib/python3.11/site-packages/debian-gi.pth
 
 WORKDIR /app
 
 RUN pip3 install --no-cache-dir \
         "numpy==1.26.4" \
         "opencv-python-headless==4.10.0.84" \
-        "paho-mqtt==2.1.0"
+        "paho-mqtt==2.1.0" \
+    && pip3 install --no-cache-dir --no-deps \
+        "https://github.com/Seeed-Solution/retail-vision/archive/787274dfcfc2a796604e90b1eabcc4fa540a68bb.tar.gz" \
+    && python3 -c "import retail_core.native"
 
 COPY contracts ./contracts
 COPY core ./core

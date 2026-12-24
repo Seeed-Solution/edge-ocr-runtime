@@ -28,7 +28,7 @@ tag `0.2.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM6
 
 ## 工作过程
 
-1. 一个线程读取 RTSP 流，只保留最新一帧。
+1. RTSP 流由 [retail-vision](https://github.com/Seeed-Solution/retail-vision) 解码，取原分辨率的最新一帧。
 2. 检测模型找出文字区域；每个区域从原图裁剪、拉正后送进识别模型。
 3. 结果按 `contracts/ocr_result.schema.json` 的规则检查，每帧发布一条 MQTT 消息。
 
@@ -59,15 +59,19 @@ tag `0.2.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM6
 
 - `accelerator`：`rknn` 或 `tensorrt`。
 - `enhance`：`none`、`gray`、`clahe` 或 `adaptive`。褪色标签或低对比度液晶屏可以试 `clahe`。
+- `source.decoder`：`auto`（默认）、`gstreamer_mpp` 或 `cv2_ffmpeg`。`auto` 用 Rockchip 视频硬件解码 RTSP 的 H.264/H.265，不可用时改用 CPU。Jetson 上用 CPU 解码。
+- `source.transport`：`tcp`（默认）或 `udp`。
 - `mqtt.username` 和 `mqtt.password` 可选。
 
 8080 端口的 HTTP 接口：`/healthz`、`/events`、`/snapshot.jpg`、`/preview.mjpg`。这些接口没有鉴权，请只在可信网络内开放。
+
+`/healthz` 的 `video` 字段给出视频输入状态：当前解码器、没有用硬件解码时的原因 `fallback_reason`、`connected`、`resolution` 和 `reconnects`。摄像头断线期间不发布结果。
 
 ## 主机需要提供什么
 
 厂商运行库从板子上挂载，不在镜像里。
 
-- **RK3576 / RK3588**：`/usr/lib/librknnrt.so`（2.3.x），以及 Python 3.11 版的 `rknnlite` 包，挂载到 `/rknnsite`。
+- **RK3576 / RK3588**：`/usr/lib/librknnrt.so`（2.3.x），以及 Python 3.11 版的 `rknnlite` 包，挂载到 `/rknnsite`。硬件视频解码需要 `/dev/mpp_service` 和 `/dev/dma_heap`，解码库已在镜像内。
 - **Jetson Orin**：JetPack 6 自带的 CUDA、TensorRT 10.3 及其 Python 绑定。
 
 ## 模型
@@ -101,6 +105,7 @@ docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-ocr-trt:0.2
 ```bash
 uv run --no-project --python 3.11 --with pytest --with numpy==1.26.4 \
   --with opencv-python-headless==4.10.0.84 --with paho-mqtt==2.1.0 \
+  --with "retail-vision @ https://github.com/Seeed-Solution/retail-vision/archive/787274dfcfc2a796604e90b1eabcc4fa540a68bb.tar.gz" \
   python -m pytest tests
 ```
 

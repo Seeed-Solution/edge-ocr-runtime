@@ -14,3 +14,15 @@ Models downloaded at run time (not included in this repository)
 PP-OCRv4-mobile (Chinese and English) and PP-OCRv5-server
   Converted from the official PaddleOCR inference models, Apache License 2.0:
   https://github.com/PaddlePaddle/PaddleOCR
+
+Third-party software included in the container images
+----------------------------------------------------
+retail-vision (all images)
+  https://github.com/Seeed-Solution/retail-vision, Apache License 2.0.
+Rockchip MPP 1.1.0 (RKNN image), built from source without changes
+  https://github.com/rockchip-linux/mpp, Apache License 2.0 or MIT.
+gstreamer-rockchip (RKNN image), built from source without changes
+  https://github.com/JeffyCN/mirrors, branch gstreamer-rockchip, LGPL.
+GStreamer 1.22 and its plugins (RKNN image), from Debian 12, LGPL.
+  The exact commits are in docker/Dockerfile.rknn. License texts are in
+  /usr/share/licenses and /usr/share/doc inside the image.

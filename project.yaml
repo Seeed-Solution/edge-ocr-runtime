@@ -5,6 +5,10 @@ version: 0.2.0
 license: Apache-2.0
 source:
   repo: https://github.com/Seeed-Solution/edge-ocr-runtime
+# Video input. The Dockerfiles install the same commit.
+base:
+  repo: https://github.com/Seeed-Solution/retail-vision
+  ref: 787274dfcfc2a796604e90b1eabcc4fa540a68bb
 pipeline: multi_model
 
 contracts:
