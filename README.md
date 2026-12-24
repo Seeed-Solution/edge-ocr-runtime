@@ -13,6 +13,19 @@ This is the source of the images used by the [reCamera OCR Reader](https://githu
 
 Tag `0.2.0` contains the same application files as both images. Both images are ARM64 only.
 
+## Run
+
+On the board, with Docker Compose installed:
+
+```bash
+./run.sh            # detect the board
+./run.sh rk3588     # or name it: rk3576, rk3588, jetson-orin
+```
+
+The first run creates `boards/<device>/config/config.json` from the example and stops. Set `source.uri` to your camera and run it again: it downloads the models, checks their SHA-256, prepares the vendor runtime and starts the containers. On Jetson it also builds the TensorRT engines, which can take several minutes. Then open `http://<board-ip>:8080`.
+
+`project.yaml` lists every device, its image and what has been verified on it. reCamera Pro and reCamera 2002 run their own packages; the file gives the repository, directory and commit of their source.
+
 ## How it works
 
 1. One thread reads the RTSP stream and keeps the latest frame.

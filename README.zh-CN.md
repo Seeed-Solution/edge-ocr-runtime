@@ -13,6 +13,19 @@
 
 tag `0.2.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM64 版本。
 
+## 运行
+
+在板子上安装 Docker Compose 后执行：
+
+```bash
+./run.sh            # 自动识别设备
+./run.sh rk3588     # 或指定设备：rk3576、rk3588、jetson-orin
+```
+
+第一次运行会从样例生成 `boards/<设备>/config/config.json` 然后停下。把 `source.uri` 改成你的摄像头地址，再运行一次：脚本会下载模型、校验 SHA-256、准备厂商运行库并启动容器。Jetson 上还会生成 TensorRT engine，可能需要几分钟。之后打开 `http://<板子IP>:8080`。
+
+`project.yaml` 列出每种设备、所用镜像和验证情况。reCamera Pro 和 reCamera 2002 运行各自的安装包，文件里写明了源码仓库、目录和提交号。
+
 ## 工作过程
 
 1. 一个线程读取 RTSP 流，只保留最新一帧。

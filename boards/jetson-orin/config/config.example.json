@@ -1,0 +1,30 @@
+{
+  "device_name": "jetson-ocr",
+  "source": {
+    "stream_id": "line1-cam1",
+    "uri": "rtsp://<user>:<password>@<camera-ip>:554/<path>",
+    "fps": 2
+  },
+  "model": {
+    "accelerator": "tensorrt",
+    "language": "multilingual",
+    "enhance": "none",
+    "det_path": "/models/ppocrv5_server_det_960.engine",
+    "rec_path": "/models/ppocrv5_server_rec_640.engine",
+    "dict_path": "/app/dicts/ppocrv5_dict.txt",
+    "det_input_size": [960, 960],
+    "rec_input_size": [640, 48],
+    "det_threshold": 0.3,
+    "box_threshold": 0.5,
+    "min_rec_confidence": 0.25,
+    "max_boxes": 10
+  },
+  "mqtt": {
+    "host": "mosquitto",
+    "port": 1883,
+    "topic": "jetson-ocr/ocr/line1-cam1/results"
+  },
+  "http": {
+    "port": 8080
+  }
+}

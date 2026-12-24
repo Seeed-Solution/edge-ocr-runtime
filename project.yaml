@@ -1,0 +1,38 @@
+# Device list read by run.sh. Keep one "key: value" per line.
+name: edge-ocr
+version: 0.2.0
+model_base_url: https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2
+
+# verified: hardware = full pipeline checked on this board
+#           partial  = see note
+#           none     = not run on this board
+devices:
+  rk3576:
+    runtime: box
+    backend: rknn
+    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0
+    verified: partial
+    note: The models were run on this board; the full container was not.
+  rk3588:
+    runtime: box
+    backend: rknn
+    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0
+    verified: hardware
+  jetson-orin:
+    runtime: box
+    backend: tensorrt
+    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0
+    verified: partial
+    note: On Orin Nano the engines build and the service is healthy; recognition of real text was not confirmed.
+  recamera-pro:
+    runtime: recamera-pro
+    repository: https://github.com/Seeed-Studio/recamera-pro-ext-api
+    directory: apps/ppocr-reader
+    commit: 8337294b4ca18505da002710a91ae7b3e8ef376d
+    package: ppocr-reader 0.1.5
+  recamera-2002:
+    runtime: recamera-2002
+    repository: https://github.com/suharvest/sscma-example-sg200x
+    directory: solutions/ppocr-reader
+    commit: f0c9747dc7159b4470cdd9d5cca787a4093dec2d
+    package: ppocr-reader 0.6.0

@@ -1,0 +1,30 @@
+{
+  "device_name": "rk-ocr",
+  "source": {
+    "stream_id": "line1-cam1",
+    "uri": "rtsp://<user>:<password>@<camera-ip>:554/<path>",
+    "fps": 2
+  },
+  "model": {
+    "accelerator": "rknn",
+    "language": "chinese",
+    "enhance": "none",
+    "det_path": "/models/ppocrv4_det_640.rk3588.fp16.rknn",
+    "rec_path": "/models/ppocrv4_rec_ch_320.rk3588.fp16.rknn",
+    "dict_path": "/app/dicts/ppocr_keys_v1.txt",
+    "det_input_size": [640, 640],
+    "rec_input_size": [320, 48],
+    "det_threshold": 0.3,
+    "box_threshold": 0.5,
+    "min_rec_confidence": 0.25,
+    "max_boxes": 10
+  },
+  "mqtt": {
+    "host": "mosquitto",
+    "port": 1883,
+    "topic": "rk-ocr/ocr/line1-cam1/results"
+  },
+  "http": {
+    "port": 8080
+  }
+}

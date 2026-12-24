@@ -9,3 +9,9 @@ __pycache__/
 *.engine
 # Vendor wheel supplied by the host
 *.whl
+
+# Created by run.sh
+boards/*/models/
+boards/*/rknnsite/
+boards/*/config/config*.json
+!boards/*/config/config*.example.json
