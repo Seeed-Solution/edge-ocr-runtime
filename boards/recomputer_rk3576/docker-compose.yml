@@ -2,7 +2,7 @@
 # run.sh copies into ./rknnsite.
 services:
   ocr:
-    image: ${OCR_RKNN_IMAGE:-sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0@sha256:e5cea1570a8a6581725b7155607091e9203b4ab0f980957f4b4b3c9e56cf7cbf}
+    image: ${IMAGE:?run ./run.sh from the repository root}
     container_name: edge-ocr-app
     command: ["--config", "/app/config/config.json"]
     restart: unless-stopped

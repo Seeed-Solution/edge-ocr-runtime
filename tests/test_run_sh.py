@@ -29,24 +29,25 @@ def run(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "compatible, device",
+    "compatible, device, board",
     [
-        (b"radxa,rock-5b\0rockchip,rk3588\0", "rk3588"),
-        (b"vendor,board\0rockchip,rk3576\0", "rk3576"),
-        (b"nvidia,p3768-0000+p3767-0005\0nvidia,tegra234\0", "jetson-orin"),
+        (b"radxa,rock-5b\0rockchip,rk3588\0", "recomputer_rk3588", "recomputer_rk3588"),
+        (b"vendor,board\0rockchip,rk3576\0", "recomputer_rk3576", "recomputer_rk3576"),
+        (b"nvidia,p3768-0000+p3767-0003-super\0nvidia,p3767-0003\0nvidia,tegra234\0", "recomputer_j30", "jetson_orin"),
+        (b"nvidia,p3768-0000+p3767-0000-super\0nvidia,p3767-0000\0nvidia,tegra234\0", "recomputer_j40", "jetson_orin"),
     ],
 )
-def test_detects_device_and_creates_config(run, compatible, device):
+def test_detects_device_and_creates_config(run, compatible, device, board):
     result = run(compatible=compatible)
     assert f"Detected {device}" in result.stdout
     assert "Set source.uri" in result.stderr
-    assert list(run.dir.glob(f"boards/{device}/config/config*.json"))
+    assert list(run.dir.glob(f"boards/{board}/config/config*.json"))
 
 
 def test_lists_devices_when_unknown(run):
-    for result in (run(), run("raspberry-pi")):
+    for result in (run(), run(compatible=b"nvidia,p3701-0005\0nvidia,tegra234\0"), run("raspberry-pi")):
         assert result.returncode == 1
-        assert "rk3576 rk3588 jetson-orin recamera-pro recamera-2002" in result.stderr
+        assert "recomputer_rk3576 recomputer_rk3588 recomputer_j30 recomputer_j40 recamera_pro recamera_2002" in result.stderr
 
 
 def test_refuses_to_start_with_the_example_camera_address(run):

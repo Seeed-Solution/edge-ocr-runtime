@@ -10,12 +10,5 @@
   "recognition": [
     {"text": "LOT-2026", "probability": 0.96},
     {"text": "SN:0060", "probability": 0.9}
-  ],
-  "tolerance": {"box": 0.005, "confidence": 0.005},
-  "expected": {
-    "texts": [
-      {"text": "LOT-2026", "box": [[0.102, 0.0701], [0.709, 0.0701], [0.709, 0.3715], [0.102, 0.3715]], "confidence": 0.96, "det_confidence": 0.9},
-      {"text": "SN:0060", "box": [[0.1167, 0.6519], [0.5067, 0.6519], [0.5067, 0.8731], [0.1167, 0.8731]], "confidence": 0.9, "det_confidence": 0.8}
-    ]
-  }
+  ]
 }

@@ -9,9 +9,11 @@ from backends.base import OcrBackend
 from contracts.validator import validate_ocr_payload
 from core.pipeline import EdgeOcrPipeline
 from core.ppocr_postprocess import letterbox_rgb, load_dictionary
+from tests.compare_samples import diff
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLES = sorted((ROOT / "contracts" / "samples").glob("*.json"))
+SAMPLES = sorted((ROOT / "contracts" / "samples").glob("*/input.json"))
+RULES = json.loads((ROOT / "contracts" / "samples" / "tolerance.json").read_text())
 
 
 class SampleBackend(OcrBackend):
@@ -57,15 +59,10 @@ def run(sample):
     return payload
 
 
-@pytest.mark.parametrize("path", SAMPLES, ids=lambda p: p.stem)
+@pytest.mark.parametrize("path", SAMPLES, ids=lambda p: p.parent.name)
 def test_sample(path):
     sample = json.loads(path.read_text(encoding="utf-8"))
     payload = run(sample)
     assert validate_ocr_payload(payload) == []
-
-    expected, tolerance = sample["expected"]["texts"], sample["tolerance"]
-    assert [t["text"] for t in payload["texts"]] == [t["text"] for t in expected]
-    for got, want in zip(payload["texts"], expected):
-        np.testing.assert_allclose(got["box"], want["box"], atol=tolerance["box"])
-        for key in ("confidence", "det_confidence"):
-            assert got[key] == pytest.approx(want[key], abs=tolerance["confidence"])
+    expected = json.loads(path.with_name("expected.json").read_text(encoding="utf-8"))
+    assert diff(expected, payload, RULES) == []

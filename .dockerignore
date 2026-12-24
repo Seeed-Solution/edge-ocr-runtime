@@ -5,3 +5,4 @@ contracts/samples
 **/__pycache__
 **/*.pyc
 README*.md
+contracts/README.md
