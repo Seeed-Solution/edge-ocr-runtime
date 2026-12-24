@@ -73,7 +73,7 @@ devices:
     backend: rknn
     image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0@sha256:e5cea1570a8a6581725b7155607091e9203b4ab0f980957f4b4b3c9e56cf7cbf
     verified: partial
-    note: "The models were run on this board; the full container was not."
+    note: "The container was checked on a reComputer RK3576 Dev Kit; run.sh was not, because that board had no compose plugin or rknnlite. Hosts with AppArmor also need security_opt apparmor=unconfined."
   - id: recomputer_rk3588
     runtime: box
     match: [rk3588]
@@ -86,8 +86,8 @@ devices:
     board: jetson_orin
     backend: tensorrt
     image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0@sha256:719faa62728f601f5710047ade6781be34c981828eb21a3108820f31cf17849f
-    verified: partial
-    note: "On Orin Nano the engines build and the service is healthy; recognition of real text was not confirmed."
+    verified: hardware
+    note: "Checked on Orin Nano, including the engine build by run.sh."
   - id: recomputer_j40
     runtime: box
     match: [p3767-0000, p3767-0001]
