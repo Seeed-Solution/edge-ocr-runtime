@@ -7,11 +7,5 @@
     {"rect": [50, 300, 200, 330], "probability": 0.7}
   ],
   "dictionary": "en_dict.txt",
-  "recognition": [{"text": "ABC", "probability": 0.2}],
-  "tolerance": {"box": 0.005, "confidence": 0.005},
-  "expected": {
-    "texts": [
-      {"text": "", "box": [[0.0402, 0.4078], [0.3489, 0.4078], [0.3489, 0.5693], [0.0402, 0.5693]], "confidence": 0.2, "det_confidence": 0.7}
-    ]
-  }
+  "recognition": [{"text": "ABC", "probability": 0.2}]
 }

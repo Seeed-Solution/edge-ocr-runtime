@@ -1,0 +1,8 @@
+{
+  "description": "A line only 6 detector pixels high must still be reported.",
+  "frame": {"width": 1280, "height": 720},
+  "detector_input": [640, 640],
+  "regions": [{"rect": [200, 300, 280, 306], "probability": 0.85}],
+  "dictionary": "ppocr_keys_v1.txt",
+  "recognition": [{"text": "电压220V", "probability": 0.92}]
+}

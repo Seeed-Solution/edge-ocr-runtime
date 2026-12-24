@@ -1,38 +1,112 @@
-# Device list read by run.sh. Keep one "key: value" per line.
-name: edge-ocr
+# run.sh reads this file with awk: one "key: value" per line, lists as [a, b],
+# "source" and "package" as nested blocks.
+id: edge-ocr
 version: 0.2.0
-model_base_url: https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2
+license: Apache-2.0
+source:
+  repo: https://github.com/Seeed-Solution/edge-ocr-runtime
+pipeline: multi_model
 
-# verified: hardware = full pipeline checked on this board
+contracts:
+  schema: contracts/ocr_result.schema.json
+  samples: contracts/samples
+
+# One entry per file. License terms are those stated in NOTICE; "not found" means
+# NOTICE records no terms for that part.
+models:
+  - id: ppocrv4_det_640
+    devices: [recomputer_rk3576]
+    url: https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2/ppocrv4_det_640.rk3576.fp16.rknn
+    sha256: cf0001ddda493c21625e9d7958c84656288a0cc8f2841bbeeff00b7d54a4c8d9
+    licenses: &ppocr
+      code: {terms: Apache-2.0, evidence: https://github.com/PaddlePaddle/PaddleOCR}
+      weights: {terms: Apache-2.0, evidence: https://github.com/PaddlePaddle/PaddleOCR}
+      training_data: {terms: not found}
+  - id: ppocrv4_rec_ch_320
+    devices: [recomputer_rk3576]
+    url: https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2/ppocrv4_rec_ch_320.rk3576.fp16.rknn
+    sha256: daf632019d88d3d3c71092ae668a025843581a4944ce72484b9ebd76845a5fe2
+    licenses: *ppocr
+  - id: ppocrv4_rec_en_320
+    devices: [recomputer_rk3576]
+    url: https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2/ppocrv4_rec_en_320.rk3576.fp16.rknn
+    sha256: b82abba0c6ae5581b72a890154da7d496288d84b7b49df441b3c6ad299e0b779
+    licenses: *ppocr
+  - id: ppocrv4_det_640
+    devices: [recomputer_rk3588]
+    url: https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2/ppocrv4_det_640.rk3588.fp16.rknn
+    sha256: a59153424cf0633ebfb87461ee4fdc2324822bddb369e6d67ed50a4b937623ac
+    licenses: *ppocr
+  - id: ppocrv4_rec_ch_320
+    devices: [recomputer_rk3588]
+    url: https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2/ppocrv4_rec_ch_320.rk3588.fp16.rknn
+    sha256: 6358a6107b5e20e26300bed6328a6ac911aebc36df1ded0e82179684cbc18221
+    licenses: *ppocr
+  - id: ppocrv4_rec_en_320
+    devices: [recomputer_rk3588]
+    url: https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2/ppocrv4_rec_en_320.rk3588.fp16.rknn
+    sha256: 1cedf6b15b4ce9ac56b51701a951ba51e1da6ad906ecd4f7b2c4ce96c0180b53
+    licenses: *ppocr
+  - id: ppocrv5_server_det_960
+    devices: [recomputer_j30, recomputer_j40]
+    url: https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2/ppocrv5_server_det_960.onnx
+    sha256: 851a2bd24fa36c9f7c3efa6eb5869c17c4cae16b33974c4f043eb4c0a3434cca
+    licenses: *ppocr
+  - id: ppocrv5_server_rec_640
+    devices: [recomputer_j30, recomputer_j40]
+    url: https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_reader/models/v2/ppocrv5_server_rec_640.onnx
+    sha256: 42e626ed91046f37057c913cc44669d12641f787ae800a347bcd7c08770e3fa6
+    licenses: *ppocr
+
+# verified: hardware = full pipeline checked on this device
 #           partial  = see note
-#           none     = not run on this board
+#           none     = not run on this device
+# match:    text in /proc/device-tree/compatible that identifies the board
 devices:
-  rk3576:
+  - id: recomputer_rk3576
     runtime: box
+    match: [rk3576]
     backend: rknn
-    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0
+    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0@sha256:e5cea1570a8a6581725b7155607091e9203b4ab0f980957f4b4b3c9e56cf7cbf
     verified: partial
-    note: The models were run on this board; the full container was not.
-  rk3588:
+    note: "The models were run on this board; the full container was not."
+  - id: recomputer_rk3588
     runtime: box
+    match: [rk3588]
     backend: rknn
-    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0
+    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0@sha256:e5cea1570a8a6581725b7155607091e9203b4ab0f980957f4b4b3c9e56cf7cbf
     verified: hardware
-  jetson-orin:
+  - id: recomputer_j30
     runtime: box
+    match: [p3767-0003, p3767-0004, p3767-0005]
+    board: jetson_orin
     backend: tensorrt
-    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0
+    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0@sha256:719faa62728f601f5710047ade6781be34c981828eb21a3108820f31cf17849f
     verified: partial
-    note: On Orin Nano the engines build and the service is healthy; recognition of real text was not confirmed.
-  recamera-pro:
+    note: "On Orin Nano the engines build and the service is healthy; recognition of real text was not confirmed."
+  - id: recomputer_j40
+    runtime: box
+    match: [p3767-0000, p3767-0001]
+    board: jetson_orin
+    backend: tensorrt
+    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0@sha256:719faa62728f601f5710047ade6781be34c981828eb21a3108820f31cf17849f
+    verified: none
+    note: "Same image and files as recomputer_j30; not run on Orin NX."
+  - id: recamera_pro
     runtime: recamera-pro
-    repository: https://github.com/Seeed-Studio/recamera-pro-ext-api
-    directory: apps/ppocr-reader
-    commit: 8337294b4ca18505da002710a91ae7b3e8ef376d
-    package: ppocr-reader 0.1.5
-  recamera-2002:
+    source:
+      repo: https://github.com/Seeed-Studio/recamera-pro-ext-api
+      path: apps/ppocr-reader
+      commit: 8337294b4ca18505da002710a91ae7b3e8ef376d
+    package:
+      name: ppocr-reader
+      version: 0.1.5
+  - id: recamera_2002
     runtime: recamera-2002
-    repository: https://github.com/suharvest/sscma-example-sg200x
-    directory: solutions/ppocr-reader
-    commit: f0c9747dc7159b4470cdd9d5cca787a4093dec2d
-    package: ppocr-reader 0.6.0
+    source:
+      repo: https://github.com/suharvest/sscma-example-sg200x
+      path: solutions/ppocr-reader
+      commit: f0c9747dc7159b4470cdd9d5cca787a4093dec2d
+    package:
+      name: ppocr-reader
+      version: 0.6.0

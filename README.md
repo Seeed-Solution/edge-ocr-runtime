@@ -19,12 +19,12 @@ On the board, with Docker Compose installed:
 
 ```bash
 ./run.sh            # detect the board
-./run.sh rk3588     # or name it: rk3576, rk3588, jetson-orin
+./run.sh rk3588     # or name it: rk3576, rk3588, j30, j40
 ```
 
-The first run creates `boards/<device>/config/config.json` from the example and stops. Set `source.uri` to your camera and run it again: it downloads the models, checks their SHA-256, prepares the vendor runtime and starts the containers. On Jetson it also builds the TensorRT engines, which can take several minutes. Then open `http://<board-ip>:8080`.
+The first run creates `boards/<board>/config/config.json` from the example and stops. Set `source.uri` to your camera and run it again: it downloads the models, checks their SHA-256, prepares the vendor runtime and starts the containers. On Jetson it also builds the TensorRT engines, which can take several minutes. Then open `http://<board-ip>:8080`.
 
-`project.yaml` lists every device, its image and what has been verified on it. reCamera Pro and reCamera 2002 run their own packages; the file gives the repository, directory and commit of their source.
+`project.yaml` lists every device, its image and what has been verified on it, and the URL, SHA-256 and license of every model file. Full device names look like `recomputer_rk3588`; `rk3588` is short for it. `j30` and `j40` are the Orin Nano and Orin NX modules and share `boards/jetson_orin/`. reCamera Pro and reCamera 2002 run their own packages; the file gives the repository, directory and commit of their source.
 
 ## How it works
 
@@ -84,9 +84,15 @@ Download from `https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_rea
 ## Build
 
 ```bash
-docker build --platform linux/arm64 -f Dockerfile.rknn -t edge-ocr-rknn:0.2.0 .
-docker build --platform linux/arm64 -f Dockerfile.trt  -t edge-ocr-trt:0.2.0 .
+docker build --platform linux/arm64 -f docker/Dockerfile.rknn -t edge-ocr-rknn:0.2.0 \
+  --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-ocr-runtime \
+  --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
+docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-ocr-trt:0.2.0 \
+  --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-ocr-runtime \
+  --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
 ```
+
+The repository and commit are written to the image labels. The published images predate this and do not have them.
 
 ## Test
 

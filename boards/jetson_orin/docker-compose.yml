@@ -1,7 +1,7 @@
 # CUDA, TensorRT and its Python bindings come from JetPack 6 on the board.
 services:
   ocr:
-    image: ${OCR_TRT_IMAGE:-sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0@sha256:719faa62728f601f5710047ade6781be34c981828eb21a3108820f31cf17849f}
+    image: ${IMAGE:?run ./run.sh from the repository root}
     container_name: edge-ocr-app
     runtime: nvidia
     command: ["--config", "/app/config/config.json"]
