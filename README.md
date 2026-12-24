@@ -8,10 +8,10 @@ This is the source of the images used by the [reCamera OCR Reader](https://githu
 
 | Device | Image | Models |
 |---|---|---|
-| Rockchip RK3576 / RK3588 | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0` | PP-OCRv4-mobile, FP16 RKNN |
-| NVIDIA Jetson Orin (JetPack 6) | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0` | PP-OCRv5-server, FP16 TensorRT |
+| Rockchip RK3576 / RK3588 | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.3.0` | PP-OCRv4-mobile, FP16 RKNN |
+| NVIDIA Jetson Orin (JetPack 6) | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.3.0` | PP-OCRv5-server, FP16 TensorRT |
 
-Tag `0.2.0` contains the same application files as both images. Both images are ARM64 only.
+Tag `0.3.0` contains the same application files as both images. Both images are ARM64 only.
 
 ## Run
 
@@ -88,10 +88,10 @@ Download from `https://sensecraft-statics.seeed.cc/solution-app/recamera_ocr_rea
 ## Build
 
 ```bash
-docker build --platform linux/arm64 -f docker/Dockerfile.rknn -t edge-ocr-rknn:0.2.0 \
+docker build --platform linux/arm64 -f docker/Dockerfile.rknn -t edge-ocr-rknn:0.3.0 \
   --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-ocr-runtime \
   --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
-docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-ocr-trt:0.2.0 \
+docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-ocr-trt:0.3.0 \
   --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-ocr-runtime \
   --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
 ```
