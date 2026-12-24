@@ -8,7 +8,7 @@ source:
 # Video input. The Dockerfiles install the same commit.
 base:
   repo: https://github.com/Seeed-Solution/retail-vision
-  ref: 73d68558da5d334ac343f145500d760cfd818999
+  ref: 7b672874e9df779b71cddb0f73ff6f9339ee2bd4
 pipeline: multi_model
 
 contracts:

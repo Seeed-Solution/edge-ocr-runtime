@@ -105,7 +105,7 @@ Runs on any CPU, without a model or an accelerator:
 ```bash
 uv run --no-project --python 3.11 --with pytest --with numpy==1.26.4 \
   --with opencv-python-headless==4.10.0.84 --with paho-mqtt==2.1.0 \
-  --with "retail-vision @ https://github.com/Seeed-Solution/retail-vision/archive/73d68558da5d334ac343f145500d760cfd818999.tar.gz" \
+  --with "retail-vision @ https://github.com/Seeed-Solution/retail-vision/archive/7b672874e9df779b71cddb0f73ff6f9339ee2bd4.tar.gz" \
   python -m pytest tests
 ```
 
