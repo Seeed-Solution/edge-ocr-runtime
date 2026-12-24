@@ -8,10 +8,10 @@
 
 | 设备 | 镜像 | 模型 |
 |---|---|---|
-| Rockchip RK3576 / RK3588 | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0` | PP-OCRv4-mobile，FP16 RKNN |
-| NVIDIA Jetson Orin（JetPack 6） | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0` | PP-OCRv5-server，FP16 TensorRT |
+| Rockchip RK3576 / RK3588 | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.3.0` | PP-OCRv4-mobile，FP16 RKNN |
+| NVIDIA Jetson Orin（JetPack 6） | `sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.3.0` | PP-OCRv5-server，FP16 TensorRT |
 
-tag `0.2.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM64 版本。
+tag `0.3.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM64 版本。
 
 ## 运行
 
@@ -88,10 +88,10 @@ tag `0.2.0` 的应用文件与这两个镜像一致。两个镜像都只有 ARM6
 ## 构建
 
 ```bash
-docker build --platform linux/arm64 -f docker/Dockerfile.rknn -t edge-ocr-rknn:0.2.0 \
+docker build --platform linux/arm64 -f docker/Dockerfile.rknn -t edge-ocr-rknn:0.3.0 \
   --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-ocr-runtime \
   --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
-docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-ocr-trt:0.2.0 \
+docker build --platform linux/arm64 -f docker/Dockerfile.trt -t edge-ocr-trt:0.3.0 \
   --build-arg SOURCE_REPO=https://github.com/Seeed-Solution/edge-ocr-runtime \
   --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" .
 ```

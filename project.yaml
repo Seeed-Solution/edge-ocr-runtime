@@ -1,7 +1,7 @@
 # run.sh reads this file with awk: one "key: value" per line, lists as [a, b],
 # "source" and "package" as nested blocks.
 id: edge-ocr
-version: 0.2.0
+version: 0.3.0
 license: Apache-2.0
 source:
   repo: https://github.com/Seeed-Solution/edge-ocr-runtime
@@ -71,29 +71,29 @@ devices:
     runtime: box
     match: [rk3576]
     backend: rknn
-    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0@sha256:e5cea1570a8a6581725b7155607091e9203b4ab0f980957f4b4b3c9e56cf7cbf
-    verified: partial
-    note: "The container was checked on a reComputer RK3576 Dev Kit; run.sh was not, because that board had no compose plugin or rknnlite."
+    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.3.0@sha256:330e15702690dfa0105bc5c7d63b16c22cbb0c0e203a4aca49d6848155c2337a
+    verified: hardware
+    note: "Checked on a reComputer RK3576 Dev Kit with AppArmor enabled."
   - id: recomputer_rk3588
     runtime: box
     match: [rk3588]
     backend: rknn
-    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.2.0@sha256:e5cea1570a8a6581725b7155607091e9203b4ab0f980957f4b4b3c9e56cf7cbf
+    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-rknn:0.3.0@sha256:330e15702690dfa0105bc5c7d63b16c22cbb0c0e203a4aca49d6848155c2337a
     verified: hardware
   - id: recomputer_j30
     runtime: box
     match: [p3767-0003, p3767-0004, p3767-0005]
     board: jetson_orin
     backend: tensorrt
-    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0@sha256:719faa62728f601f5710047ade6781be34c981828eb21a3108820f31cf17849f
+    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.3.0@sha256:cbc7676760fb57d3f4b8395cdf0a6ba43938847180a880131958a29d16a41d86
     verified: hardware
-    note: "Checked on Orin Nano, including the engine build by run.sh."
+    note: "Checked on Orin Nano."
   - id: recomputer_j40
     runtime: box
     match: [p3767-0000, p3767-0001]
     board: jetson_orin
     backend: tensorrt
-    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.2.0@sha256:719faa62728f601f5710047ade6781be34c981828eb21a3108820f31cf17849f
+    image: sensecraft-missionpack.seeed.cn/solution/edge-ocr-trt:0.3.0@sha256:cbc7676760fb57d3f4b8395cdf0a6ba43938847180a880131958a29d16a41d86
     verified: none
     note: "Same image and files as recomputer_j30; not run on Orin NX."
   - id: recamera_pro
